@@ -168,7 +168,19 @@ namespace TiaPortalModule.ViewModels
         /// <summary>
         /// Determine if the call is at design time.
         /// </summary>
-        public static bool IsDesignTime => (LicenseManager.UsageMode == LicenseUsageMode.Designtime);
+        private static bool? _isDesignTime;
+        public static bool IsDesignTime
+        {
+            get
+            {
+                if (!_isDesignTime.HasValue)
+                {
+                    _isDesignTime = System.Windows.Application.Current == null
+                        || System.Windows.Application.Current.GetType() == typeof(System.Windows.Application);
+                }
+                return _isDesignTime.Value;
+            }
+        }
 
         /// <summary>
         /// The versions of the TIA Portal instance
@@ -542,7 +554,7 @@ namespace TiaPortalModule.ViewModels
         {
             var processInfo = new ProcessInfo() { ProcessMessageId = Guid.NewGuid(), ProcessMessage = nameof(TiaPortalViewModel) + " - " + nameof(CloseTiaPortalAsync) };
 
-            if (OpennessDemoModel.PortalOpened)
+            if (OpennessDemoModel.PortalOpened && _projectServiceProvider != null && _tiaPortalServiceProvider != null)
             {
                 IamBusy(processInfo);
                 var projectResult = _projectServiceProvider.CloseProjectAsync();

@@ -437,7 +437,19 @@ namespace TiaPortalModule.ViewModels
         /// <summary>
         /// Determine if the call is at design time.
         /// </summary>
-        public static bool IsDesignTime => (LicenseManager.UsageMode == LicenseUsageMode.Designtime);
+        private static bool? _isDesignTime;
+        public static bool IsDesignTime
+        {
+            get
+            {
+                if (!_isDesignTime.HasValue)
+                {
+                    _isDesignTime = System.Windows.Application.Current == null
+                        || System.Windows.Application.Current.GetType() == typeof(System.Windows.Application);
+                }
+                return _isDesignTime.Value;
+            }
+        }
 
         /// <summary>
         /// Mode to open TIA Portal instance (with UI or without UI)

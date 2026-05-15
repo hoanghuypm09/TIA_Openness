@@ -125,7 +125,19 @@ namespace ContentModule.ViewModels
         /// <summary>
         /// Determine if the call is at design time.
         /// </summary>
-        public static bool IsDesignTime => (LicenseManager.UsageMode == LicenseUsageMode.Designtime);
+        private static bool? _isDesignTime;
+        public static bool IsDesignTime
+        {
+            get
+            {
+                if (!_isDesignTime.HasValue)
+                {
+                    _isDesignTime = Application.Current == null
+                        || Application.Current.GetType() == typeof(Application);
+                }
+                return _isDesignTime.Value;
+            }
+        }
 
         /// <summary>
         /// Dictionary with type name and value
@@ -133,14 +145,7 @@ namespace ContentModule.ViewModels
         public Dictionary<string, string> ContentDictionary
         {
             get => _contentDictionary;
-            set
-            {
-                SetProperty(ref _contentDictionary, value);
-                if (_contentDictionary != value)
-                {
-                    RaisePropertyChanged("ContentDictionary");
-                }
-            }
+            set => SetProperty(ref _contentDictionary, value);
         }
 
         #endregion // properties
@@ -154,7 +159,7 @@ namespace ContentModule.ViewModels
 
             try
             {
-                if (obj?.Header != null && obj.Tag != null)
+                if (_projectServiceProvider != null && obj?.Header != null && obj.Tag != null)
                 {
                     ContentDictionary = _projectServiceProvider.ReadProperties((string)obj.Header, (Guid)obj.Tag);
                 }
@@ -162,11 +167,11 @@ namespace ContentModule.ViewModels
                 {
                     ContentDictionary = new Dictionary<string, string>();
                 }
-
             }
             catch (Exception e)
             {
-                Console.WriteLine(e);
+                WriteTraceLogProxy(e.Message);
+                if (e.InnerException != null) WriteTraceLogProxy(e.InnerException.Message);
             }
         }
 

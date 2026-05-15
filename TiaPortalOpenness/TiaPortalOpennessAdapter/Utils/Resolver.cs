@@ -38,7 +38,7 @@ namespace TiaPortalOpennessAdapter.Utils
 
             if (key != null)
             {
-                try
+                using (key)
                 {
                     var names = key.GetSubKeyNames().OrderBy(x => x).ToList();
 
@@ -47,7 +47,6 @@ namespace TiaPortalOpennessAdapter.Utils
                     var majorRequiredVersion = Convert.ToInt32(StrRequiredVersion.Substring(1, 2));
                     var minorRequiredVersion = Convert.ToInt32(StrRequiredVersion.Substring(4, 1));
 
-                    // get the list of installed versions that are greater or equals of the required min version.
                     foreach (var item in names)
                     {
                         var majorVersion = Convert.ToInt32(item.Substring(0, 2));
@@ -60,13 +59,7 @@ namespace TiaPortalOpennessAdapter.Utils
                         }
                     }
 
-                    key.Dispose();
-
                     return result;
-                }
-                finally
-                {
-                    key.Dispose();
                 }
             }
 
@@ -90,29 +83,29 @@ namespace TiaPortalOpennessAdapter.Utils
 
                     if (subKey != null)
                     {
-                        var subKeys = subKey.GetSubKeyNames().OrderBy(x => x).ToList();
-
-                        var result = new List<string>();
-
-                        var majorRequiredVersion = Convert.ToInt32(StrRequiredVersion.Substring(1, 2));
-                        var minorRequiredVersion = Convert.ToInt32(StrRequiredVersion.Substring(4, 1));
-
-                        // get the list of installed versions that are greater or equals the required min version.
-                        foreach (var item in subKeys)
+                        using (subKey)
                         {
-                            var majorVersion = Convert.ToInt32(item.Substring(0, 2));
-                            var minorVersion = Convert.ToInt32(item.Substring(3, 1));
+                            var subKeys = subKey.GetSubKeyNames().OrderBy(x => x).ToList();
 
-                            if (majorVersion > majorRequiredVersion || majorVersion == majorRequiredVersion &&
-                                minorVersion >= minorRequiredVersion)
+                            var result = new List<string>();
+
+                            var majorRequiredVersion = Convert.ToInt32(StrRequiredVersion.Substring(1, 2));
+                            var minorRequiredVersion = Convert.ToInt32(StrRequiredVersion.Substring(4, 1));
+
+                            foreach (var item in subKeys)
                             {
-                                result.Add(item.Substring(0, 4));
+                                var majorVersion = Convert.ToInt32(item.Substring(0, 2));
+                                var minorVersion = Convert.ToInt32(item.Substring(3, 1));
+
+                                if (majorVersion > majorRequiredVersion || majorVersion == majorRequiredVersion &&
+                                    minorVersion >= minorRequiredVersion)
+                                {
+                                    result.Add(item.Substring(0, 4));
+                                }
                             }
+
+                            return result;
                         }
-
-                        subKey.Dispose();
-
-                        return result;
                     }
                 }
                 finally
@@ -136,10 +129,10 @@ namespace TiaPortalOpennessAdapter.Utils
             var portalVersion = new Version(version);
             var apiVersion    = new Version(assembly);
             _assemblyPath     = libraries.Where(e => e.TiaPortalVersion.Major == portalVersion.Major &&
-                                                     e.TiaPortalVersion.Minor == portalVersion.Minor).SingleOrDefault(e => e.PublicApiVersion.Major == apiVersion.Major && 
+                                                     e.TiaPortalVersion.Minor == portalVersion.Minor).SingleOrDefault(e => e.PublicApiVersion.Major == apiVersion.Major &&
                                                                                                                            e.PublicApiVersion.Minor == apiVersion.Minor)?.LibraryFilePath;
 
-            return null;
+            return _assemblyPath;
         }
 
         private static RegistryKey GetRegistryKey(string keyName)
@@ -185,13 +178,10 @@ namespace TiaPortalOpennessAdapter.Utils
                 try
                 {
                     var opennessName = AssemblyName.GetAssemblyName(path);
-                    var asm = Assembly.Load(opennessName);
-                    return asm;
-
+                    return Assembly.Load(opennessName);
                 }
-                catch (Exception e)
+                catch
                 {
-                    Console.WriteLine(e);
                     throw;
                 }
             }

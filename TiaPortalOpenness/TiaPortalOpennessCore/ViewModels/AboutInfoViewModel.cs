@@ -214,7 +214,19 @@ namespace TiaPortalOpennessCore.ViewModels
         /// <summary>
         /// Determine if the call is at design time.
         /// </summary>
-        public static bool IsDesignTime => (LicenseManager.UsageMode == LicenseUsageMode.Designtime);
+        private static bool? _isDesignTime;
+        public static bool IsDesignTime
+        {
+            get
+            {
+                if (!_isDesignTime.HasValue)
+                {
+                    _isDesignTime = Application.Current == null
+                        || Application.Current.GetType() == typeof(Application);
+                }
+                return _isDesignTime.Value;
+            }
+        }
 
         /// <summary>
         /// List for system information

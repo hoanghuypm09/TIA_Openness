@@ -52,6 +52,8 @@ namespace SinamicsStartdrive.Services.V16_0
 
         private void GetSinamicsStructure(DeviceItem deviceItem, TreeItem treeItem, ProjectItem engineeringProjectItem, EngineeringProjectModel engineeringProjectModel)
         {
+            if (deviceItem == null) return;
+
             var driveObjectComposition = CheckDriveSoftware(deviceItem);
             if (driveObjectComposition != null)
             {
@@ -104,9 +106,11 @@ namespace SinamicsStartdrive.Services.V16_0
 
         private DriveObjectComposition CheckDriveSoftware(DeviceItem item)
         {
+            if (item == null) return null;
+
             var driveObjectContainer = item.GetService<DriveObjectContainer>();
 
-            if (driveObjectContainer != null && driveObjectContainer?.DriveObjects != null)
+            if (driveObjectContainer != null && driveObjectContainer.DriveObjects != null)
             {
                 Debug.WriteLine("Check Drive object container " + item.Name);
                 return driveObjectContainer.DriveObjects;

@@ -549,15 +549,6 @@ namespace ProjectModule.Base
 
                 subTreeView.Items.Add(subsubTreeView);
             }
-            try
-            {
-            }
-            catch (Exception e)
-            {
-                WriteTraceLogProxy(e.Message);
-                if (e.InnerException != null) WriteTraceLogProxy(e.InnerException);
-                MessageBox.Show(e.Message, Resources.Openness_api_exception_occurred, MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
         }
 
         protected virtual void TreeViewItemSelectedChangedCallback(DependencyPropertyEventArgs obj)

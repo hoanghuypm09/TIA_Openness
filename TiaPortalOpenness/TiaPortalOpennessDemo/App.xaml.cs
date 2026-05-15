@@ -267,20 +267,26 @@ namespace TiaPortalOpennessDemo
                 bool configModuleProvider = false;
 
 
-                if (baseModules != null || modulesAndOptions != null && moduleProvider != null)
+                if ((baseModules != null || modulesAndOptions != null) && moduleProvider != null)
                 {
-                    foreach (var module in baseModules)
+                    if (baseModules != null)
                     {
-                        var thisAssembly = Assembly.LoadFrom(module.Location);
-                        moduleProvider.AddModule(thisAssembly);
-                        configModuleProvider = true;
+                        foreach (var module in baseModules)
+                        {
+                            var thisAssembly = Assembly.LoadFrom(module.Location);
+                            moduleProvider.AddModule(thisAssembly);
+                            configModuleProvider = true;
+                        }
                     }
 
-                    foreach (var module in modulesAndOptions)
+                    if (modulesAndOptions != null)
                     {
-                        var thisAssembly = Assembly.LoadFrom(module.Location);
-                        moduleProvider.AddModule(thisAssembly);
-                        configModuleProvider = true;
+                        foreach (var module in modulesAndOptions)
+                        {
+                            var thisAssembly = Assembly.LoadFrom(module.Location);
+                            moduleProvider.AddModule(thisAssembly);
+                            configModuleProvider = true;
+                        }
                     }
 
                     if (configModuleProvider)
